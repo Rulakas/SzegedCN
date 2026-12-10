@@ -1,0 +1,825 @@
+% !TeX encoding = UTF-8
+% SzegedCN — Chinese Beamer theme.
+% Copyright 2026 SzegedCN contributors.
+% Based on Beamer's Szeged (Till Tantau) and dolphin (Manuel Carro).
+% Upstream: https://github.com/josephwright/beamer
+% LPPL 1.3c; see LICENSE.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemeSzegedCN}[2026/12/07 v6.4 Chinese Szeged (seamless boxes, grid-aligned frame logos)]
+\RequirePackage{iftex}
+\ifXeTeX\else
+  \PackageError{SzegedCN}{XeLaTeX is required}{Choose XeLaTeX as the compiler.}
+\fi
+\RequirePackage{xeCJK}
+\RequirePackage{lmodern} % Latin Modern
+\RequirePackage{etoolbox}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{siunitx}
+\RequirePackage{amsmath,amssymb,bm}
+\RequirePackage{tikz}
+\RequirePackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\RequirePackage{xparse}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins}
+\mode<presentation>
+\usetheme{Szeged}
+\usecolortheme{dolphin}
+\usefonttheme{default}
+% Sans-serif text and serif math.
+\usefonttheme[onlymath]{serif}
+\makeatletter
+
+% Geometry
+\newif\ifCNWide
+\ifdim\paperwidth>1.5\paperheight \CNWidetrue \else \CNWidefalse \fi
+\newlength\CNMargin
+\newlength\CNContentWidth
+\newlength\CNModuleGap
+\newlength\CNTitleTop
+\newlength\CNTitleBottom
+\newlength\CNTitleGapMax
+\newlength\CNBodyPt
+\newlength\CNLeadingPt
+\newlength\CNTitlePt
+\newlength\CNBlockPt
+\newlength\CNNavPt
+\newlength\CNMetaPt
+\newlength\CNCaptionPt
+\newlength\CNUnit
+\setlength\CNUnit{.0092\paperheight}
+\ifCNWide
+  \setlength\CNMargin{.055\paperwidth}
+  \setlength\CNModuleGap{1.8\CNUnit}
+\else
+  \setlength\CNMargin{.075\paperwidth}
+  \setlength\CNModuleGap{1.6\CNUnit}
+\fi
+% Shared content margins.
+\newcommand{\CNRefreshGrid}{%
+  \setlength\CNContentWidth{\dimexpr\paperwidth-2\CNMargin\relax}%
+  \setbeamersize{text margin left=\CNMargin,text margin right=\CNMargin}}%
+\newcommand{\CNSetMargin}[1]{\setlength\CNMargin{#1}\CNRefreshGrid}
+\CNRefreshGrid
+\setlength\CNBodyPt{.039\paperheight}
+\setlength\CNLeadingPt{1.43\CNBodyPt}
+\setlength\CNTitlePt{1.42\CNBodyPt}
+\setlength\CNBlockPt{1.12\CNBodyPt}
+\setlength\CNNavPt{.63\CNBodyPt}
+\setlength\CNMetaPt{.61\CNBodyPt}
+\setlength\CNCaptionPt{.84\CNBodyPt}
+% Slide-relative padding.
+\newlength\CNHeaderPadTop
+\newlength\CNHeaderPadBottom
+\newlength\CNSubheaderPad
+\newlength\CNFooterPad
+\newlength\CNTOCIndent
+\newlength\CNTOCSubIndent
+\newlength\CNTOCGroupGap
+\setlength\CNHeaderPadTop{1.10\CNUnit}
+\setlength\CNHeaderPadBottom{1.15\CNUnit}
+\setlength\CNSubheaderPad{.80\CNUnit}
+\setlength\CNFooterPad{.90\CNUnit}
+\setlength\CNTOCIndent{1.10\CNBodyPt}
+\setlength\CNTOCSubIndent{1.35\CNBodyPt}
+\setlength\CNTOCGroupGap{.78\CNBodyPt}
+\setlength\CNTitleTop{1.20\CNBodyPt}
+\setlength\CNTitleBottom{.60\CNBodyPt}
+% Maximum extra title/body gap.
+\setlength\CNTitleGapMax{.85\CNBodyPt}
+% Spacing units based on body size.
+\newlength\CNSpaceXS \setlength\CNSpaceXS{.16\CNBodyPt}
+\newlength\CNSpaceS  \setlength\CNSpaceS{.35\CNBodyPt}
+\newlength\CNSpaceM  \setlength\CNSpaceM{.65\CNBodyPt}
+\newlength\CNSpaceL  \setlength\CNSpaceL{1.00\CNBodyPt}
+\newlength\CNSpaceXL \setlength\CNSpaceXL{1.50\CNBodyPt}
+\newlength\CNListGap \setlength\CNListGap{.15\CNBodyPt}
+\newlength\CNBlockBefore \setlength\CNBlockBefore{.58\CNBodyPt}
+\newlength\CNBlockTitleGap \setlength\CNBlockTitleGap{.20\CNBodyPt}
+\newlength\CNBlockAfter \setlength\CNBlockAfter{.22\CNBodyPt}
+% Optional grid guides.
+\newif\ifCN@grid
+\newcommand{\CNShowGrid}{\CN@gridtrue}
+\newcommand{\CNHideGrid}{\CN@gridfalse}
+\AddToHook{shipout/foreground}{%
+  \ifCN@grid
+    \begingroup\setlength\unitlength{1pt}%
+    \@tempdima=\dimexpr\paperwidth-\CNMargin-.175pt\relax
+    \@tempdimb=\dimexpr\CNMargin-.175pt\relax
+    \put(\strip@pt\@tempdimb,-\strip@pt\paperheight){\color{yellow!70!orange}\rule{.35pt}{\paperheight}}%
+    \put(\strip@pt\@tempdima,-\strip@pt\paperheight){\color{yellow!70!orange}\rule{.35pt}{\paperheight}}%
+    \endgroup
+  \fi}
+\newcommand{\CNBodySize}{\fontsize{\CNBodyPt}{\CNLeadingPt}\selectfont}
+\newcommand{\CNTitleSize}{\fontsize{\CNTitlePt}{1.2\CNTitlePt}\selectfont}
+\newcommand{\CNBlockSize}{\fontsize{\CNBlockPt}{1.30\CNBlockPt}\selectfont}
+\newcommand{\CNNavSize}{\fontsize{\CNNavPt}{1.22\CNNavPt}\selectfont}
+\newcommand{\CNMetaSize}{\fontsize{\CNMetaPt}{1.25\CNMetaPt}\selectfont}
+\newcommand{\CNCaptionSize}{\fontsize{\CNCaptionPt}{1.42\CNCaptionPt}\selectfont}
+\newcommand{\CNDisplaySize}{\fontsize{1.24\CNBodyPt}{1.50\CNBodyPt}\selectfont}
+\newcommand{\CNFootSize}{\fontsize{.76\CNBodyPt}{1.36\CNBodyPt}\selectfont}
+\newcommand{\CNCoverSize}{\fontsize{2.10\CNBodyPt}{2.55\CNBodyPt}\selectfont}
+\newcommand{\CNSectionSize}{\fontsize{1.85\CNBodyPt}{2.25\CNBodyPt}\selectfont}
+\newcommand{\CNLogGeometry}{\typeout{SZEGEDCN GEOMETRY: \the\paperwidth\space x \the\paperheight; margin=\the\CNMargin; body=\the\CNBodyPt; wide=\ifCNWide yes\else no\fi}}
+\CNLogGeometry
+
+% Fonts
+% Override \CJKPreferredFont before loading the theme.
+\providecommand{\CJKPreferredFont}{Source Han Sans SC}
+\newcommand{\CNChosenFont}{}
+\IfFontExistsTF{\CJKPreferredFont}{\edef\CNChosenFont{\CJKPreferredFont}}{%
+  \IfFontExistsTF{Source Han Sans SC}{\def\CNChosenFont{Source Han Sans SC}}{%
+    \IfFontExistsTF{Sarasa Gothic SC}{\def\CNChosenFont{Sarasa Gothic SC}}{%
+      \IfFontExistsTF{Noto Sans CJK SC}{\def\CNChosenFont{Noto Sans CJK SC}}{\def\CNChosenFont{FandolHei}}}}}
+\newcommand{\CNHeadingWeight}{\mdseries}
+\newcommand{\CNFontScale}{.95}
+\newcommand{\CNSetupFamily}[1]{%
+  \setCJKmainfont[Scale=\CNFontScale,ItalicFont=*,BoldItalicFont={#1/B}]{#1}%
+  \setCJKsansfont[Scale=\CNFontScale,ItalicFont=*,BoldItalicFont={#1/B}]{#1}%
+  \setCJKmonofont[Scale=\CNFontScale,ItalicFont=*,BoldItalicFont={#1/B}]{#1}}
+\newcommand{\CNSetupNotoTTC}[1]{%
+  #1[Path=/usr/share/fonts/opentype/noto/,Scale=\CNFontScale,
+    UprightFont=NotoSansCJK-Regular.ttc,BoldFont=NotoSansCJK-Bold.ttc,
+    ItalicFont=NotoSansCJK-Regular.ttc,BoldItalicFont=NotoSansCJK-Bold.ttc,
+    UprightFeatures={FontIndex=2},BoldFeatures={FontIndex=2},
+    ItalicFeatures={FontIndex=2},BoldItalicFeatures={FontIndex=2}]{NotoSansCJK-Regular.ttc}}
+\newcommand{\CNSetupFandol}[1]{%
+  #1[Scale=\CNFontScale,UprightFont=FandolHei-Regular.otf,BoldFont=FandolHei-Bold.otf,
+    ItalicFont=FandolHei-Regular.otf,BoldItalicFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}}
+\ifdefstring{\CNChosenFont}{FandolHei}{%
+  \CNSetupFandol\setCJKmainfont\CNSetupFandol\setCJKsansfont\CNSetupFandol\setCJKmonofont
+}{%
+  \ifdefstring{\CNChosenFont}{Noto Sans CJK SC}{%
+    \IfFileExists{/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc}{%
+      \IfFileExists{/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc}{%
+        \CNSetupNotoTTC\setCJKmainfont\CNSetupNotoTTC\setCJKsansfont\CNSetupNotoTTC\setCJKmonofont
+      }{\CNSetupFamily{\CNChosenFont}}%
+    }{\CNSetupFamily{\CNChosenFont}}%
+  }{\CNSetupFamily{\CNChosenFont}}}
+\IfFontExistsTF{\CNChosenFont\space Medium}{%
+  \newCJKfontfamily\CNMediumCJK[Scale=\CNFontScale,ItalicFont=*]{\CNChosenFont\space Medium}%
+  \renewcommand{\CNHeadingWeight}{\mdseries\CNMediumCJK}%
+  \typeout{SZEGEDCN HEADING WEIGHT: Medium}
+}{\typeout{SZEGEDCN HEADING WEIGHT: Regular (Medium unavailable)}}
+% Frame titles use Medium or FakeBold on Regular.
+% Set \CNTitleEmbolden to 0 for Regular.
+\providecommand{\CNTitleEmbolden}{1.25}
+\newcommand{\CNFrameTitleWeight}{\mdseries}
+\IfFontExistsTF{\CNChosenFont\space Medium}{%
+  \newfontfamily\CNFrameLatin{\CNChosenFont\space Medium}%
+  \newCJKfontfamily\CNFrameCJK[Scale=\CNFontScale]{\CNChosenFont\space Medium}%
+  \renewcommand{\CNFrameTitleWeight}{\mdseries\CNFrameLatin\CNFrameCJK}%
+  \typeout{SZEGEDCN FRAME TITLE FACE: genuine Medium}%
+}{%
+  \ifdefstring{\CNChosenFont}{FandolHei}{%
+    \newCJKfontfamily\CNFrameCJK[Scale=\CNFontScale,FakeBold=\CNTitleEmbolden]{FandolHei-Regular.otf}%
+    \newfontfamily\CNFrameLatin[FakeBold=\CNTitleEmbolden]{Latin Modern Sans}%
+  }{%
+    \newCJKfontfamily\CNFrameCJK[Scale=\CNFontScale,FakeBold=\CNTitleEmbolden]{\CNChosenFont}%
+    \newfontfamily\CNFrameLatin[FakeBold=\CNTitleEmbolden]{\CNChosenFont}%
+  }%
+  \renewcommand{\CNFrameTitleWeight}{\mdseries\CNFrameLatin\CNFrameCJK}%
+  \typeout{SZEGEDCN FRAME TITLE FACE: Regular, optical emboldening=\CNTitleEmbolden}%
+}
+% Explicit frame title weights.
+\newcommand{\CNRegularFrameTitles}{\renewcommand{\CNFrameTitleWeight}{\mdseries}}
+\newcommand{\CNBoldFrameTitles}{\renewcommand{\CNFrameTitleWeight}{\bfseries}}
+\typeout{SZEGEDCN CJK FONT: \CNChosenFont}
+\xeCJKsetup{PunctStyle=quanjiao,CJKecglue={\hskip .16em plus .04em minus .04em}}
+\ctexset{today=small}
+\let\CN@originalnormalsize\normalsize
+\renewcommand{\normalsize}{\CN@originalnormalsize\CNBodySize
+  \abovedisplayskip=.70\CNBodyPt plus 1pt minus 1pt\relax
+  \belowdisplayskip=.65\CNBodyPt plus 1pt minus 1pt\relax
+  \abovedisplayshortskip=.48\CNBodyPt plus 1pt\relax
+  \belowdisplayshortskip=.52\CNBodyPt plus 1pt\relax}
+\AtBeginDocument{\normalsize\setlength{\parindent}{0pt}\setlength{\parskip}{\CNSpaceXS}}
+% Unbreakable text codes.
+\DeclareRobustCommand{\CNCode}[1]{\mbox{\sffamily\upshape #1}}
+\DeclareRobustCommand{\CNKeep}[1]{\mbox{#1}}
+\DeclareRobustCommand{\CNCodeMono}[1]{\mbox{\ttfamily\upshape #1}}
+% Manual paragraph break.
+\newcommand{\CNSemanticBreak}{\par}
+% Chinese theorem names.
+\AtBeginDocument{%
+  \deftranslation[to=English]{Theorem}{定理}%
+  \deftranslation[to=English]{Lemma}{引理}%
+  \deftranslation[to=English]{Corollary}{推论}%
+  \deftranslation[to=English]{Proposition}{命题}%
+  \deftranslation[to=English]{Definition}{定义}%
+  \deftranslation[to=English]{Definitions}{定义}%
+  \deftranslation[to=English]{Example}{例}%
+  \deftranslation[to=English]{Examples}{例}%
+  \deftranslation[to=English]{Fact}{事实}%
+  \deftranslation[to=English]{Problem}{问题}%
+  \deftranslation[to=English]{Solution}{解答}%
+  \deftranslation[to=English]{Proof}{证明}%
+  \renewcommand{\proofname}{证明}%
+  \renewcommand{\figurename}{图}%
+  \renewcommand{\tablename}{表}%
+}
+
+% Palette
+% Set \CNPalette to v5.2 for the legacy palette.
+\providecommand{\CNPalette}{classic}
+\newif\ifCNClassicPalette
+\ifdefstring{\CNPalette}{v5.2}{\CNClassicPalettefalse}{\CNClassicPalettetrue}
+\definecolor{CNPrimary}{HTML}{4747BA}
+\definecolor{CNHeading}{HTML}{3333A8}
+\definecolor{CNInk}{HTML}{242424}
+\definecolor{CNMuted}{HTML}{62626D}
+\definecolor{CNLight}{HTML}{F0F0FA}
+\definecolor{CNRule}{HTML}{DCDCE9}
+\definecolor{CNAlert}{HTML}{9A452E}
+\definecolor{CNExample}{HTML}{32695D}
+\definecolor{CNWhite}{HTML}{FFFFFF}
+\ifCNClassicPalette
+  % Classic palette.
+  \definecolor{CNPrimary}{HTML}{4747BA}
+  \definecolor{CNHeading}{HTML}{3333B2}
+  \definecolor{CNInk}{HTML}{000000}
+  \definecolor{CNLight}{HTML}{8484D1}
+  \definecolor{CNExample}{HTML}{007F00}
+  \colorlet{CNAlert}{red}
+\fi
+\setbeamercolor{normal text}{fg=CNInk,bg=white}
+\setbeamercolor{structure}{fg=CNHeading}
+\setbeamercolor{titlelike}{fg=CNHeading,bg=white}
+\setbeamercolor{frametitle}{fg=CNHeading,bg=white}
+\setbeamercolor{framesubtitle}{fg=CNMuted,bg=white}
+\setbeamercolor{title}{fg=CNHeading}
+\setbeamercolor{subtitle}{fg=CNMuted}
+\setbeamercolor{author}{fg=CNInk}
+\setbeamercolor{institute}{fg=CNMuted}
+\setbeamercolor{date}{fg=CNMuted}
+\setbeamercolor{section in head/foot}{fg=white,bg=CNPrimary}
+\setbeamercolor{subsection in head/foot}{fg=CNHeading,bg=CNLight}
+\setbeamercolor{mini frame}{fg=white,bg=CNPrimary}
+\setbeamercolor{title in head/foot}{fg=white,bg=CNPrimary}
+\setbeamercolor{institute in head/foot}{fg=white,bg=CNPrimary}
+\setbeamercolor{page number in head/foot}{fg=white,bg=CNPrimary}
+\setbeamercolor{section in toc}{fg=CNInk}
+\setbeamercolor{subsection in toc}{fg=CNMuted}
+\setbeamercolor{section number projected}{fg=CNHeading,bg=white}
+\setbeamercolor{block title}{fg=CNHeading,bg=white}
+\setbeamercolor{block body}{fg=CNInk,bg=white}
+\setbeamercolor{block title alerted}{fg=CNAlert,bg=white}
+\setbeamercolor{block body alerted}{fg=CNInk,bg=white}
+\setbeamercolor{block title example}{fg=CNExample,bg=white}
+\setbeamercolor{block body example}{fg=CNInk,bg=white}
+\setbeamercolor{alerted text}{fg=CNAlert}
+\setbeamercolor{example text}{fg=CNExample}
+\setbeamercolor{caption}{fg=CNMuted}
+\setbeamercolor{caption name}{fg=CNHeading}
+\setbeamercolor{bibliography item}{fg=CNHeading}
+\setbeamercolor{bibliography entry author}{fg=CNInk}
+\setbeamercolor{bibliography entry title}{fg=CNInk}
+\setbeamercolor{bibliography entry location}{fg=CNMuted}
+\setbeamercolor{bibliography entry note}{fg=CNMuted}
+\setbeamercolor{footnote}{fg=CNMuted}
+\setbeamercolor{footnote mark}{fg=CNHeading}
+\setbeamercolor{button}{fg=CNHeading,bg=CNLight}
+\ifCNClassicPalette
+  \setbeamercolor{subsection in head/foot}{fg=white,bg=CNLight}
+  \setbeamercolor{section in toc}{fg=CNHeading}
+  \setbeamercolor{subsection in toc}{fg=CNInk}
+  \setbeamercolor{subsubsection in toc}{fg=CNInk}
+  \setbeamercolor{button}{fg=white,bg=CNHeading!50!white}
+\fi
+
+% Type hierarchy
+\setbeamerfont{frametitle}{size=\CNTitleSize,series=\mdseries}
+\setbeamerfont{framesubtitle}{size=\CNCaptionSize,series=\mdseries}
+\setbeamerfont{block title}{size=\CNBlockSize,series=\CNHeadingWeight}
+\setbeamerfont{block title alerted}{parent=block title}
+\setbeamerfont{block title example}{parent=block title}
+\setbeamerfont{block body}{size=\CNBodySize,shape=\upshape,series=\mdseries}
+\setbeamerfont{block body alerted}{parent=block body}
+\setbeamerfont{block body example}{parent=block body}
+\setbeamerfont{section in head/foot}{size=\CNNavSize,series=\mdseries}
+\setbeamerfont{subsection in head/foot}{size=\CNNavSize,series=\mdseries}
+\setbeamerfont{title in head/foot}{size=\CNMetaSize}
+\setbeamerfont{institute in head/foot}{size=\CNMetaSize}
+\setbeamerfont{page number in head/foot}{size=\CNMetaSize}
+\setbeamerfont{section in toc}{size={\fontsize{1.08\CNBodyPt}{1.30\CNBodyPt}\selectfont},series=\CNHeadingWeight}
+\setbeamerfont{subsection in toc}{size={\fontsize{.88\CNBodyPt}{1.18\CNBodyPt}\selectfont},series=\mdseries}
+\setbeamerfont{subsubsection in toc}{size={\fontsize{.82\CNBodyPt}{1.14\CNBodyPt}\selectfont},series=\mdseries}
+\setbeamerfont{title}{size=\CNCoverSize,series=\CNHeadingWeight}
+\setbeamerfont{subtitle}{size=\CNBlockSize,series=\mdseries}
+\setbeamerfont{author}{size=\CNBodySize,series=\mdseries}
+\setbeamerfont{institute}{size=\CNCaptionSize}
+\setbeamerfont{date}{size=\CNCaptionSize}
+\setbeamerfont{section title}{size=\CNSectionSize,series=\CNHeadingWeight}
+\setbeamerfont{section name}{size=\CNCaptionSize,series=\mdseries}
+\setbeamerfont{caption}{size=\CNCaptionSize}
+\setbeamerfont{caption name}{size=\CNCaptionSize,series=\mdseries}
+\setbeamerfont{footnote}{size=\CNFootSize}
+\setbeamerfont{bibliography item}{size=\CNCaptionSize}
+\setbeamerfont{bibliography entry author}{size=\CNCaptionSize,series=\mdseries}
+\setbeamerfont{bibliography entry title}{size=\CNCaptionSize,shape=\upshape}
+\setbeamerfont{bibliography entry location}{size=\CNCaptionSize}
+\setbeamerfont{bibliography entry note}{size=\CNCaptionSize}
+\setbeamerfont{itemize/enumerate body}{size=\CNBodySize}
+\setbeamerfont{itemize/enumerate subbody}{size=\CNBodySize}
+\setbeamerfont{itemize/enumerate subsubbody}{size=\CNCaptionSize}
+\setbeamerfont{description item}{series=\CNHeadingWeight}
+
+% Navigation and footer
+\newcommand{\CNFullNavigation}{\setbeamertemplate{navigation symbols}[default]}
+\newcommand{\CNMinimalNavigation}{\setbeamertemplate{navigation symbols}{}}
+\mode<beamer>{\CNFullNavigation}
+\mode<handout|trans>{\CNMinimalNavigation}
+\mode<presentation>
+\ifCNClassicPalette
+  \setbeamercolor{navigation symbols}{fg=CNHeading!40!white}
+  \setbeamercolor{navigation symbols dimmed}{fg=CNHeading!20!white}
+  \setbeamertemplate{section in head/foot shaded}{\color{white!50!CNPrimary}\insertsectionhead}
+  \setbeamertemplate{mini frame in other section}[default][50]
+  \setbeamertemplate{mini frame in other subsection}[default][50]
+\else
+  \setbeamercolor{navigation symbols}{fg=CNHeading!67!white}
+  \setbeamercolor{navigation symbols dimmed}{fg=CNHeading!32!white}
+  \setbeamertemplate{section in head/foot shaded}{\color{white!75!CNPrimary}\insertsectionhead}
+  \setbeamertemplate{mini frame in other section}[default][65]
+  \setbeamertemplate{mini frame in other subsection}[default][75]
+\fi
+\setbeamersize{mini frame size=1.38mm,mini frame offset=-.06mm}
+\newcommand{\CNFitText}[2]{\begingroup\sbox\@tempboxa{#2}%
+  \ifdim\wd\@tempboxa>#1\relax\resizebox{#1}{!}{\usebox\@tempboxa}%
+  \else\usebox\@tempboxa\fi\endgroup}
+% Remove the fixed inset from a copy of \insertnavigation.
+\let\CN@navigation\insertnavigation
+\newif\ifCN@navpatched
+\CN@navpatchedtrue
+\patchcmd{\CN@navigation}{\hskip.3cm}{}{ }{\CN@navpatchedfalse}
+\patchcmd{\CN@navigation}{\hskip.3cm}{}{ }{\CN@navpatchedfalse}
+\ifCN@navpatched\else
+  \PackageWarning{SzegedCN}{Native navigation changed; using compatibility inset}%
+\fi
+\newcommand{\CN@NavOnGrid}{%
+  \ifCN@navpatched
+    \hbox to\paperwidth{\hskip\CNMargin\CN@navigation{\CNContentWidth}\hskip\CNMargin}%
+  \else
+    \hbox to\paperwidth{\hskip\dimexpr\CNMargin-3mm\relax\insertnavigation{\dimexpr\CNContentWidth+6mm\relax}\hskip\dimexpr\CNMargin-3mm\relax}%
+  \fi}
+% Show the second band only within named subsections.
+\newif\ifCN@subheaderauto
+\CN@subheaderautotrue
+\newcommand{\CNAutoSubnavigation}{\CN@subheaderautotrue}
+\newcommand{\CNHideSubnavigation}{\CN@subheaderautofalse}
+\newcommand{\CN@MaybeSubheader}{%
+  \ifCN@subheaderauto
+    \ifnum\c@section>0\relax
+      \ifnum\c@subsection>0\relax
+        \ifdefempty{\lastsubsection}{}{%
+          \par\nointerlineskip
+          \begin{beamercolorbox}[wd=\paperwidth,vmode]{subsection in head/foot}%
+            \vskip\CNSubheaderPad
+            \usebeamerfont{subsection in head/foot}%
+            \hbox to\paperwidth{\hskip\CNMargin\strut
+              \CNFitText{\CNContentWidth}{\insertsubsectionhead}%
+              \hfil\hskip\CNMargin}%
+            \vskip\CNSubheaderPad
+          \end{beamercolorbox}}%
+      \fi
+    \fi
+  \fi}
+\setbeamertemplate{headline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,vmode]{section in head/foot}%
+    \vskip\CNHeaderPadTop
+    \CNNavSize
+    % Group mini-frames by subsection.
+    \begingroup\beamer@compressfalse\CN@NavOnGrid\endgroup
+    \vskip\CNHeaderPadBottom
+  \end{beamercolorbox}%
+  \CN@MaybeSubheader
+}
+% Reserve space for the frame number before metadata.
+\newif\ifCN@framenumbers
+\CN@framenumberstrue
+\newcommand{\CNShowFrameNumbers}{\CN@framenumberstrue}
+\newcommand{\CNHideFrameNumbers}{\CN@framenumbersfalse}
+\newlength\CNFooterNumberGap
+\setlength\CNFooterNumberGap{.90\CNBodyPt}
+\newlength\CNFooterMetaGap
+\setlength\CNFooterMetaGap{.65\CNBodyPt}
+\newsavebox\CN@footerNum
+\newsavebox\CN@footerNumReserve
+\newsavebox\CN@footerTitle
+\newsavebox\CN@footerInstitute
+\newdimen\CN@footerN
+\newdimen\CN@footerFree
+\newdimen\CN@footerL
+\newdimen\CN@footerR
+\setbeamertemplate{page number in head/foot}{%
+  {\sffamily\bfseries\insertframenumber}{\sffamily\mdseries/\inserttotalframenumber}}
+\newcommand{\CN@FooterContents}{%
+  \sbox\CN@footerNum{}%
+  \CN@footerN=0pt\relax
+  \ifCN@framenumbers
+    \ifbeamer@noframenumbering\else
+      \ifnum\c@framenumber>0\relax
+        \sbox\CN@footerNum{\usebeamertemplate{page number in head/foot}}%
+        \sbox\CN@footerNumReserve{{\sffamily\bfseries\inserttotalframenumber}{\sffamily\mdseries/\inserttotalframenumber}}%
+        \CN@footerN=\wd\CN@footerNumReserve
+        \ifdim\wd\CN@footerNum>\CN@footerN\CN@footerN=\wd\CN@footerNum\fi
+      \fi
+    \fi
+  \fi
+  \sbox\CN@footerTitle{\insertshorttitle}%
+  \sbox\CN@footerInstitute{\insertshortinstitute}%
+  \CN@footerFree=\dimexpr\CNContentWidth-\CN@footerN\relax
+  \ifdim\CN@footerN>0pt
+    \ifdim\wd\CN@footerTitle>0pt\advance\CN@footerFree by-\CNFooterNumberGap
+    \else\ifdim\wd\CN@footerInstitute>0pt\advance\CN@footerFree by-\CNFooterNumberGap\fi\fi
+  \fi
+  \ifdim\wd\CN@footerTitle>0pt
+    \ifdim\wd\CN@footerInstitute>0pt\advance\CN@footerFree by-\CNFooterMetaGap\fi
+  \fi
+  \ifdim\CN@footerFree<0pt\CN@footerFree=0pt\fi
+  % Redistribute unused metadata width.
+  \CN@footerL=.57\CN@footerFree\relax
+  \CN@footerR=\dimexpr\CN@footerFree-\CN@footerL\relax
+  \ifdim\wd\CN@footerTitle<\CN@footerL
+    \CN@footerL=\wd\CN@footerTitle
+    \CN@footerR=\dimexpr\CN@footerFree-\CN@footerL\relax
+  \fi
+  \ifdim\wd\CN@footerInstitute<\CN@footerR
+    \CN@footerR=\wd\CN@footerInstitute
+    \CN@footerL=\dimexpr\CN@footerFree-\CN@footerR\relax
+  \fi
+  \hbox to\paperwidth{\hskip\CNMargin\strut
+    \ifdim\CN@footerL>0pt\CNFitText{\CN@footerL}{\usebox\CN@footerTitle}\fi
+    \hfil
+    \ifdim\wd\CN@footerTitle>0pt\ifdim\wd\CN@footerInstitute>0pt\hskip\CNFooterMetaGap\fi\fi
+    \ifdim\CN@footerR>0pt\CNFitText{\CN@footerR}{\usebox\CN@footerInstitute}\fi
+    \ifdim\CN@footerN>0pt
+      \ifdim\wd\CN@footerTitle>0pt\hskip\CNFooterNumberGap
+      \else\ifdim\wd\CN@footerInstitute>0pt\hskip\CNFooterNumberGap\fi\fi
+      \makebox[\CN@footerN][r]{\usebox\CN@footerNum}%
+    \fi
+    \hskip\CNMargin}%
+}
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,vmode]{title in head/foot}%
+    \vskip\CNFooterPad
+    \CNMetaSize\CN@FooterContents
+    \vskip\CNFooterPad
+  \end{beamercolorbox}%
+}
+% Frame title logos
+% Reserve measured logo width; align to the first title line.
+\newlength\CNLogoMaxHeight \setlength\CNLogoMaxHeight{1.65\CNBodyPt}
+\newlength\CNLogoMaxWidth  \setlength\CNLogoMaxWidth{.24\CNContentWidth}
+\newlength\CNLogoTitleGap  \setlength\CNLogoTitleGap{.85\CNBodyPt}
+\newlength\CNLogoItemGap   \setlength\CNLogoItemGap{.45\CNBodyPt}
+\newlength\CNLogoOpticalLift \setlength\CNLogoOpticalLift{.12\CNBodyPt}
+\newif\ifCN@framelogo \CN@framelogotrue
+\newif\ifCN@logoonframe \CN@logoonframetrue
+\newcommand\CN@logoMaterial{}
+\newsavebox\CN@logoNatural
+\newsavebox\CN@logoFitted
+\newsavebox\CN@titleStrut
+\newdimen\CN@logoLimit
+\newdimen\CN@titleWidth
+\newdimen\CN@logoRaise
+\NewDocumentCommand{\CNLogoImage}{O{} m}{%
+  \raisebox{-.5\height}{\includegraphics[#1,width=\CN@logoLimit,height=\CNLogoMaxHeight,keepaspectratio]{#2}}}
+\NewDocumentCommand{\CNSetFrameLogo}{O{} m}{%
+  \renewcommand\CN@logoMaterial{\CNLogoImage[#1]{#2}}\CN@framelogotrue}
+% Comma-separated logo paths.
+\newcommand\CN@logoNext[1]{\hskip\CNLogoItemGap\CNLogoImage{#1}}
+\newcommand\CN@logoFirst[1]{\CNLogoImage{#1}\let\CN@logoDo\CN@logoNext}
+\newcommand\CN@logoDo[1]{\CN@logoFirst{#1}}
+\newcommand\CN@logoListItem[1]{\CN@logoDo{#1}}
+\newcommand\CNSetFrameLogos[1]{%
+  \renewcommand\CN@logoMaterial{\let\CN@logoDo\CN@logoFirst\forcsvlist\CN@logoListItem{#1}}\CN@framelogotrue}
+\newcommand\CNHideFrameLogo{\CN@framelogofalse}
+\newcommand\CNShowFrameLogo{\CN@framelogotrue}
+\newcommand\CNClearFrameLogo{\renewcommand\CN@logoMaterial{}}
+\define@key{beamerframe}{cnnologo}[true]{\CN@logoonframefalse}
+\newcommand\CN@PrepareFrameLogo{%
+  \CN@titleWidth=\textwidth
+  \sbox\CN@logoFitted{}%
+  \ifCN@framelogo\ifCN@logoonframe
+    \ifdefempty{\CN@logoMaterial}{}{%
+      \CN@logoLimit=\CNLogoMaxWidth
+      \ifdim\CN@logoLimit>.36\textwidth \CN@logoLimit=.36\textwidth\fi
+      \sbox\CN@logoNatural{\CN@logoMaterial}%
+      \ifdim\wd\CN@logoNatural>\CN@logoLimit
+        \sbox\CN@logoFitted{\resizebox{\CN@logoLimit}{!}{\usebox\CN@logoNatural}}%
+      \else\sbox\CN@logoFitted{\usebox\CN@logoNatural}\fi
+      \ifdim\wd\CN@logoFitted>0pt
+        \advance\CN@titleWidth by-\wd\CN@logoFitted
+        \advance\CN@titleWidth by-\CNLogoTitleGap
+      \fi
+    }%
+  \fi\fi}
+\newcommand\CN@TitleText{%
+  \usebeamerfont{frametitle}\raggedright{\CNFrameTitleWeight\strut\insertframetitle\strut\par}%
+  \ifx\insertframesubtitle\@empty\else
+    \vskip.25\CNUnit{\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\strut\insertframesubtitle\strut\par}%
+  \fi}
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip\vskip\dimexpr\CNTitleTop\relax minus .42\CNBodyPt\relax
+  \begin{beamercolorbox}[wd=\textwidth,sep=0pt]{frametitle}%
+    \CN@PrepareFrameLogo
+    \ifdim\wd\CN@logoFitted>0pt
+      \sbox\CN@titleStrut{\usebeamerfont{frametitle}\CNFrameTitleWeight\strut}%
+      \CN@logoRaise=\dimexpr(\ht\CN@titleStrut-\dp\CN@titleStrut-\ht\CN@logoFitted+\dp\CN@logoFitted)/2\relax
+      \advance\CN@logoRaise by\CNLogoOpticalLift
+      \noindent\hbox to\textwidth{%
+        \vtop{\hsize=\CN@titleWidth\linewidth=\hsize\parindent=0pt\CN@TitleText}%
+        \hskip\CNLogoTitleGap\raise\CN@logoRaise\box\CN@logoFitted}%
+    \else
+      \CN@TitleText
+    \fi
+  \end{beamercolorbox}%
+  \vskip\dimexpr\CNTitleBottom\relax minus .30\CNBodyPt\relax
+}
+\setbeamertemplate{frametitle continuation}{\space（\insertcontinuationcount）}
+% Adaptive vertical layout
+% Measure the existing frame box; explicit alignment takes precedence.
+\newif\ifCN@autodefault
+\newif\ifCN@autoframe
+\newdimen\CN@used
+\newdimen\CN@available
+\newdimen\CN@free
+\newdimen\CN@topgap
+\newcommand{\CNAdaptiveFrames}{\beamer@centeredtrue\CN@autodefaulttrue}
+\newcommand{\CNBalancedFrames}{\beamer@centeredtrue\CN@autodefaultfalse}
+\newcommand{\CNTopAligned}{\beamer@centeredfalse\CN@autodefaultfalse}
+\define@key{beamerframe}{cnauto}[true]{\CN@autoframetrue}
+\pretocmd{\KV@beamerframe@c}{\CN@autoframefalse}{}{\PackageWarning{SzegedCN}{Could not patch c option}}
+\pretocmd{\KV@beamerframe@t}{\CN@autoframefalse}{}{\PackageWarning{SzegedCN}{Could not patch t option}}
+\pretocmd{\KV@beamerframe@b}{\CN@autoframefalse}{}{\PackageWarning{SzegedCN}{Could not patch b option}}
+\pretocmd{\KV@beamerframe@s}{\CN@autoframefalse}{}{\PackageWarning{SzegedCN}{Could not patch s option}}
+\patchcmd{\beamer@@@@frame}{\setkeys{beamerframe}{environment=frame}}{%
+  \CN@logoonframetrue
+  \ifCN@autodefault\CN@autoframetrue\else\CN@autoframefalse\fi
+  \setkeys{beamerframe}{environment=frame}}{}%
+  {\PackageWarning{SzegedCN}{Frame option hook unavailable; use cnauto explicitly}}
+% Distribute free space with a capped title gap.
+\newcommand{\CN@ApplyAutoLayout}{%
+  \ifCN@autoframe
+    \ifbeamer@plainframe\else\ifbeamer@autobreak\else\ifbeamer@shrink\else
+    \ifbeamer@slidehaszoom\else\ifx\beamer@frametitle\@empty\else
+      \CN@used=\dimexpr\ht\beamer@framebox+\dp\beamer@framebox\relax
+      \CN@available=\beamer@frametextheight
+      \ifvoid\beamer@footins\else
+        \advance\CN@available by -\dimexpr\ht\beamer@footins+\dp\beamer@footins+2pt\relax
+      \fi
+      \ifdim\CN@available>0pt
+        \pgfmathsetmacro{\CN@density}{\strip@pt\CN@used/\strip@pt\CN@available}%
+        \pgfmathsetmacro{\CN@topweight}{max(.10,min(.40,.40-1.5*(\CN@density-.65)))}%
+        \CN@free=\dimexpr\CN@available-\CN@used\relax
+        \ifdim\CN@free<0pt \CN@free=0pt\fi
+        \CN@topgap=\CN@topweight\CN@free\relax
+        \ifdim\CN@topgap>\CNTitleGapMax \CN@topgap=\CNTitleGapMax\fi
+        \beamer@frametopskip=\CN@topgap\relax
+        \beamer@framebottomskip=0pt plus 1fill\relax
+        \typeout{SZEGEDCN LAYOUT: frame=\the\c@framenumber; page=\the\c@page; density=\CN@density; extra-title-gap=\the\CN@topgap}%
+        \ifdim\CN@used>\CN@available
+          \PackageWarning{SzegedCN}{Frame \the\c@framenumber\space natural content height exceeds available height; inspect PDF (shrinkable glue may fit)}%
+        \fi
+      \fi
+    \fi\fi\fi\fi\fi
+  \fi}
+\patchcmd{\endbeamer@frameslide}{\advance\beamer@frametextheight by-\beamer@frametopskip}{%
+  \CN@ApplyAutoLayout\advance\beamer@frametextheight by-\beamer@frametopskip}{}%
+  {\PackageWarning{SzegedCN}{Adaptive height hook unavailable; native balanced layout remains}}
+\CNAdaptiveFrames
+
+% Lists
+\setlength\leftmargini{1.28\CNBodyPt}
+\setlength\leftmarginii{1.30\CNBodyPt}
+\setlength\leftmarginiii{1.30\CNBodyPt}
+\setlength\labelsep{.42\CNBodyPt}
+\setlength\labelwidth{\dimexpr\leftmargini-\labelsep\relax}
+\def\@listi{\leftmargin\leftmargini\topsep .18\CNBodyPt plus 1pt\parsep 0pt\itemsep \dimexpr\CNListGap\relax plus .5pt minus .5pt}
+\let\@listI\@listi
+\def\@listii{\leftmargin\leftmarginii\topsep .12\CNBodyPt\parsep 0pt\itemsep .10\CNBodyPt}
+\def\@listiii{\leftmargin\leftmarginiii\topsep .10\CNBodyPt\parsep 0pt\itemsep .08\CNBodyPt}
+\setbeamertemplate{itemize item}{\raise.14ex\hbox{\fontsize{.62\CNBodyPt}{.8\CNBodyPt}\selectfont$\blacktriangleright$}}
+\setbeamertemplate{itemize subitem}{\raise.22ex\hbox{\fontsize{.64\CNBodyPt}{.8\CNBodyPt}\selectfont$\circ$}}
+\setbeamertemplate{itemize subsubitem}{\raise.25ex\hbox{\rule{.38em}{.35pt}}}
+\setbeamertemplate{enumerate item}{\insertenumlabel.}
+\setbeamertemplate{enumerate subitem}{\insertsubenumlabel)}
+\setbeamertemplate{enumerate subsubitem}{\insertsubsubenumlabel.}
+\setbeamercolor{itemize item}{fg=CNPrimary}
+\setbeamercolor{itemize subitem}{fg=CNMuted}
+\setbeamercolor{enumerate item}{fg=CNHeading}
+\setbeamercolor{enumerate subitem}{fg=CNMuted}
+\setbeamercolor{description item}{fg=CNHeading}
+
+% Theorems and blocks
+\newcommand{\CN@BlockBegin}[2]{%
+  \par\vskip\CNBlockBefore\relax
+  \begin{beamercolorbox}[wd=\linewidth,sep=0pt]{#1}%
+    \usebeamerfont{#1}\raggedright\strut\insertblocktitle\strut\par
+  \end{beamercolorbox}\nobreak\vskip\CNBlockTitleGap\relax
+  \usebeamerfont{#2}\begin{beamercolorbox}[wd=\linewidth,sep=0pt,vmode]{#2}%
+    \parskip=\CNSpaceXS\relax\upshape\ignorespaces}
+\newcommand{\CN@BlockEnd}{\par\end{beamercolorbox}\vskip\CNBlockAfter\relax}
+\setbeamertemplate{block begin}{\CN@BlockBegin{block title}{block body}}
+\setbeamertemplate{block end}{\CN@BlockEnd}
+\setbeamertemplate{block alerted begin}{\CN@BlockBegin{block title alerted}{block body alerted}}
+\setbeamertemplate{block alerted end}{\CN@BlockEnd}
+\setbeamertemplate{block example begin}{\CN@BlockBegin{block title example}{block body example}}
+\setbeamertemplate{block example end}{\CN@BlockEnd}
+% Semantic color boxes
+\definecolor{CNWarningBackground}{HTML}{FDF2D5}
+\definecolor{CNWarningAccent}{HTML}{AB7F2A}
+\definecolor{CNSuccessBackground}{HTML}{DFF2EB}
+\definecolor{CNSuccessAccent}{HTML}{099979}
+\newlength\CNColorBoxRule     \setlength\CNColorBoxRule{.11\CNBodyPt}
+\newlength\CNColorBoxPadX     \setlength\CNColorBoxPadX{.64\CNBodyPt}
+\newlength\CNColorBoxPadY     \setlength\CNColorBoxPadY{.48\CNBodyPt}
+\newlength\CNColorBoxTitleGap \setlength\CNColorBoxTitleGap{.26\CNBodyPt}
+\newlength\CNColorBoxGap      \setlength\CNColorBoxGap{.60\CNBodyPt}
+% Draw one background to avoid PDF stitching artifacts.
+\newsavebox\CN@boxContent
+\newsavebox\CN@boxPadded
+\newdimen\CN@boxWidth
+\newdimen\CN@boxInnerWidth
+\newcommand\CN@BoxPalette[1]{%
+  \ifstrequal{#1}{success}{\def\CN@boxBg{CNSuccessBackground}\def\CN@boxAccent{CNSuccessAccent}}{%
+    \def\CN@boxBg{CNWarningBackground}\def\CN@boxAccent{CNWarningAccent}%
+    \ifstrequal{#1}{warning}{}{\PackageWarning{SzegedCN}{Unknown color box type '#1'; using warning}}}}
+\NewDocumentEnvironment{CNColorBox}{O{warning} m}{%
+  \par\addvspace{\CNColorBoxGap}%
+  \CN@BoxPalette{#1}%
+  \CN@boxWidth=\linewidth
+  \CN@boxInnerWidth=\dimexpr\CN@boxWidth-\CNColorBoxRule-2\CNColorBoxPadX\relax
+  \begin{lrbox}{\CN@boxContent}%
+    \begin{minipage}[t]{\CN@boxInnerWidth}%
+      \CNBodySize\sffamily\upshape\mdseries\color{CNInk}%
+      \setlength\parindent{0pt}\setlength\parskip{\CNSpaceXS}%
+      {\setlength\parskip{0pt}\noindent\bfseries\strut #2\strut\par}%
+      \nobreak\nointerlineskip\vskip\CNColorBoxTitleGap\relax\ignorespaces
+}{%
+    \end{minipage}%
+  \end{lrbox}%
+  \sbox\CN@boxPadded{\vbox{\offinterlineskip\kern\CNColorBoxPadY
+    \hbox to\CN@boxWidth{\hskip\dimexpr\CNColorBoxRule+\CNColorBoxPadX\relax
+      \usebox\CN@boxContent\hfil\hskip\CNColorBoxPadX}%
+    \kern\CNColorBoxPadY}}%
+  \noindent\begingroup\setlength\fboxsep{0pt}%
+    \rlap{\colorbox{\CN@boxBg}{\usebox\CN@boxPadded}}%
+    {\color{\CN@boxAccent}\rule[-\dp\CN@boxPadded]{\CNColorBoxRule}{\dimexpr\ht\CN@boxPadded+\dp\CN@boxPadded\relax}}%
+    \hskip\dimexpr\CN@boxWidth-\CNColorBoxRule\relax
+  \endgroup\par\addvspace{\CNColorBoxGap}%
+}
+\NewDocumentEnvironment{CNWarningBox}{m}{\begin{CNColorBox}[warning]{#1}}{\end{CNColorBox}}
+\NewDocumentEnvironment{CNSuccessBox}{m}{\begin{CNColorBox}[success]{#1}}{\end{CNColorBox}}
+% Optional native alert/example block styles.
+\newcommand{\CNModernBlocks}{%
+  \setbeamertemplate{block alerted begin}{\begin{CNWarningBox}{\insertblocktitle}}%
+  \setbeamertemplate{block alerted end}{\end{CNWarningBox}}%
+  \setbeamertemplate{block example begin}{\begin{CNSuccessBox}{\insertblocktitle}}%
+  \setbeamertemplate{block example end}{\end{CNSuccessBox}}}
+\newcommand{\CNFlatBlocks}{%
+  \setbeamertemplate{block alerted begin}{\CN@BlockBegin{block title alerted}{block body alerted}}%
+  \setbeamertemplate{block alerted end}{\CN@BlockEnd}%
+  \setbeamertemplate{block example begin}{\CN@BlockBegin{block title example}{block body example}}%
+  \setbeamertemplate{block example end}{\CN@BlockEnd}}
+\newif\ifCNTheoremNumbers
+\CNTheoremNumbersfalse
+\newcommand{\CNNumberedTheorems}{\CNTheoremNumberstrue}
+\setbeamertemplate{theorem begin}{%
+  \begin{\inserttheoremblockenv}{\inserttheoremname%
+    \ifCNTheoremNumbers\inserttheoremnumber\fi%
+    \ifx\inserttheoremaddition\@empty\else（\inserttheoremaddition）\fi}%
+  \upshape}
+\setbeamertemplate{theorem end}{\end{\inserttheoremblockenv}}
+\setbeamertemplate{proof begin}{\begin{block}{{\let\@addpunct\@gobble\insertproofname}}\upshape}
+\setbeamertemplate{proof end}{\end{block}}
+\setbeamertemplate{qed symbol}{\ensuremath{\square}}
+\newcommand{\CNModuleSpace}{\par\vskip\CNModuleGap\relax}
+% Extra space for sparse frames.
+\newcommand{\CNFocusSpace}{\ifCNWide\par\vskip.043\paperheight\else\par\vskip.012\paperheight\fi}
+% Compact text size.
+\newcommand{\CNDenseSize}{\fontsize{.94\CNBodyPt}{1.33\CNBodyPt}\selectfont}
+\newcommand{\CNLabel}[1]{\par\noindent{\usebeamerfont{block title}\color{CNHeading}#1}\par\vskip.22\CNBodyPt}
+\newcommand{\CNNote}[1]{\par\vskip\CNSpaceS{\CNCaptionSize\color{CNMuted}\raggedright #1\par}}
+
+% Responsive content layouts
+\NewDocumentCommand{\CNAdaptivePair}{+m +m}{%
+  \ifCNWide
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{.45\textwidth}#1\end{column}
+      \begin{column}{.49\textwidth}#2\end{column}
+    \end{columns}%
+  \else
+    #1\CNModuleSpace #2%
+  \fi}
+% Figure and text.
+\NewDocumentCommand{\CNAdaptiveFigure}{+m +m}{%
+  \ifCNWide
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{.55\textwidth}#1\end{column}
+      \begin{column}{.39\textwidth}#2\end{column}
+    \end{columns}%
+  \else
+    #1\par\vskip.65\CNUnit #2%
+  \fi}
+% Three modules.
+\NewDocumentCommand{\CNAdaptiveTriple}{+m +m +m}{%
+  \ifCNWide
+    \begin{columns}[T,onlytextwidth]
+      \begin{column}{.30\textwidth}#1\end{column}
+      \begin{column}{.30\textwidth}#2\end{column}
+      \begin{column}{.32\textwidth}#3\end{column}
+    \end{columns}%
+  \else
+    #1\CNModuleSpace #2\CNModuleSpace #3%
+  \fi}
+\newcommand{\CNIfWide}[2]{\ifCNWide #1\else #2\fi}
+\newcommand{\CNGraphic}[2][]{\includegraphics[width=\linewidth,height=.42\paperheight,keepaspectratio,#1]{#2}}
+\newcommand{\CNTableSetup}{\renewcommand{\arraystretch}{1.36}\setlength\tabcolsep{.72\CNBodyPt}%
+  \setlength\heavyrulewidth{.065\CNBodyPt}\setlength\lightrulewidth{.04\CNBodyPt}}
+\sisetup{detect-all,table-number-alignment=center,group-digits=false}
+\setbeamertemplate{caption}{\usebeamerfont{caption}\raggedright%
+  {\usebeamercolor[fg]{caption name}\insertcaptionname\space\insertcaptionnumber\space}%
+  \insertcaption\par}
+\setlength\abovecaptionskip{.35\CNBodyPt}
+\setlength\belowcaptionskip{.30\CNBodyPt}
+\setbeamertemplate{bibliography item}[text]
+% Adjust the native ToC vertical spacing.
+\newif\ifCN@tocseen
+\newcommand{\CN@TOCGroupSkip}{%
+  \ifCN@tocseen\vskip\dimexpr\CNTOCGroupGap\relax minus \dimexpr.30\CNBodyPt\relax\relax\else\CN@tocseentrue\fi}
+\pretocmd{\beamer@tableofcontents}{\CN@tocseenfalse}{}%
+  {\PackageWarning{SzegedCN}{Could not initialize ToC rhythm}}
+\patchcmd{\beamer@sectionintoc}{\vskip1.5em}{\CN@TOCGroupSkip}{}%
+  {\PackageWarning{SzegedCN}{ToC compact section skip patch unavailable}}
+\patchcmd{\beamer@sectionintoc}{\vfill}{\CN@TOCGroupSkip}{}%
+  {\PackageWarning{SzegedCN}{ToC section skip patch unavailable}}
+\patchcmd{\beamer@tableofcontents}{\vspace*{-.5em}}{}{}%
+  {\PackageWarning{SzegedCN}{ToC top skip patch unavailable}}
+\patchcmd{\beamer@tableofcontents}{\vfill}{}{}%
+  {\PackageWarning{SzegedCN}{ToC end skip patch unavailable}}
+\setbeamertemplate{section in toc}{%
+  \par\noindent\parskip=0pt\relax\raggedright
+  \hangindent=\CNTOCIndent\hangafter=1
+  \makebox[\CNTOCIndent][l]{\color{CNHeading}\inserttocsectionnumber}%
+  \strut\inserttocsection\par}
+\setbeamertemplate{subsection in toc}{%
+  \par\begingroup\parskip=0pt\relax\leftskip=\CNTOCSubIndent\relax
+    \rightskip=0pt plus 1fil\noindent\strut\inserttocsubsection\par
+  \endgroup}
+\setbeamertemplate{subsubsection in toc}{%
+  \par\begingroup\parskip=0pt\relax
+    \leftskip=\dimexpr\CNTOCSubIndent+.55\CNBodyPt\relax
+    \rightskip=0pt plus 1fil\noindent\strut\inserttocsubsubsection\par
+  \endgroup}
+
+% Title and section pages
+\providecommand{\CNTitleKicker}{ACADEMIC RESEARCH SEMINAR}
+\providecommand{\CNSectionKicker}{SECTION}
+\providecommand{\CNClosingKicker}{DISCUSSION}
+\setbeamertemplate{title page}{%
+  \begin{minipage}{\textwidth}
+    {\CNCaptionSize\color{CNPrimary}\CNTitleKicker\par}
+    \vskip.70\CNBodyPt\relax
+    {\usebeamerfont{title}\usebeamercolor[fg]{title}\raggedright\inserttitle\par}
+    \ifx\insertsubtitle\@empty\else\vskip.30\CNBodyPt{\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}\fi
+    \vskip1.05\CNBodyPt\relax
+    {\color{CNPrimary}\rule{2.6\CNBodyPt}{.55pt}}\par
+    \vskip1.12\CNBodyPt
+    {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}
+    \vskip.25\CNBodyPt
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}
+    \vskip.38\CNBodyPt
+    {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}
+  \end{minipage}%
+}
+% Original centered title page.
+\newcommand{\CNClassicTitlePage}{\setbeamertemplate{title page}[default]}
+\setbeamertemplate{section page}{%
+  \begin{minipage}{\textwidth}
+    {\CNCaptionSize\color{CNPrimary}\CNSectionKicker\enspace\insertsectionnumber\par}
+    \vskip.85\CNBodyPt
+    {\usebeamerfont{section title}\color{CNHeading}\insertsectionhead\par}
+    \vskip1.1\CNBodyPt{\color{CNPrimary}\rule{2.8\CNBodyPt}{.55pt}}\par
+    \ifx\insertsubsectionhead\@empty\else\vskip.6\CNBodyPt{\CNCaptionSize\color{CNMuted}\insertsubsectionhead\par}\fi
+  \end{minipage}}
+\setbeamertemplate{subsection page}{%
+  \begin{minipage}{\textwidth}
+    {\CNCaptionSize\color{CNPrimary}\insertsectionhead\par}
+    \vskip.85\CNBodyPt
+    {\CNSectionSize\CNHeadingWeight\color{CNHeading}\insertsubsectionhead\par}
+    \vskip1.1\CNBodyPt{\color{CNPrimary}\rule{2.8\CNBodyPt}{.55pt}}\par
+  \end{minipage}}
+\newcommand{\CNSectionDivider}{\begin{frame}[plain,c,noframenumbering]\sectionpage\end{frame}}
+\NewDocumentCommand{\CNClosing}{m m}{%
+  \begin{minipage}{\textwidth}
+    {\CNCaptionSize\color{CNPrimary}\CNClosingKicker\par}\vskip.8\CNBodyPt
+    {\CNSectionSize\CNHeadingWeight\color{CNHeading}#1\par}
+    \vskip.9\CNBodyPt{\color{CNPrimary}\rule{2.8\CNBodyPt}{.55pt}}\par
+    \vskip.8\CNBodyPt{\CNBodySize\color{CNMuted}#2\par}
+  \end{minipage}}
+\makeatother
+\mode<all>
+\endinput

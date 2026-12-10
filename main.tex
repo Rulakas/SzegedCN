@@ -1,0 +1,74 @@
+% !TeX program = xelatex
+% Copyright 2026 SzegedCN contributors.
+% LPPL 1.3c; see LICENSE.
+\documentclass[10pt,aspectratio=43,fontset=none]{ctexbeamer}
+\usetheme{SzegedCN}
+\CNSetFrameLogo{assets/shu-logo.png}
+
+\title[最小二乘法]{最小二乘法}
+\author{姓名}
+\institute{上海大学}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}[c,noframenumbering]
+  \titlepage
+\end{frame}
+
+\begin{frame}{目录}
+  \tableofcontents
+\end{frame}
+
+\section{线性回归}
+
+\begin{frame}{问题描述}
+  给定观测数据 $(x_i,y_i)$，拟合直线
+  \[
+    y = a + bx.
+  \]
+  \begin{itemize}
+    \item $a$ 为截距，$b$ 为斜率。
+    \item 残差为 $e_i=y_i-a-bx_i$。
+    \item 通过最小化残差平方和估计参数。
+  \end{itemize}
+\end{frame}
+
+\section{参数估计}
+\subsection{最小二乘估计}
+
+\begin{frame}{目标函数}
+  \[
+    S(a,b)=\sum_{i=1}^{n}(y_i-a-bx_i)^2.
+  \]
+  \begin{CNWarningBox}{唯一解的条件}
+    自变量不能全部相同，即
+    $\sum_{i=1}^n(x_i-\bar{x})^2>0$。
+  \end{CNWarningBox}
+\end{frame}
+
+\begin{frame}{参数解}
+  对 $a$ 和 $b$ 分别求偏导并令其为零，得到
+  \[
+    \hat b =
+      \frac{\sum_{i=1}^n (x_i-\bar{x})(y_i-\bar{y})}
+           {\sum_{i=1}^n (x_i-\bar{x})^2},
+    \qquad
+    \hat a = \bar y-\hat b\bar x.
+  \]
+  \begin{CNSuccessBox}{性质}
+    拟合直线经过样本均值点 $(\bar x,\bar y)$。
+  \end{CNSuccessBox}
+\end{frame}
+
+\section{讨论}
+
+\begin{frame}{模型评价}
+  \begin{itemize}
+    \item 检查残差的分布和异常值。
+    \item 比较观测值与拟合值。
+    \item 结合具体问题解释参数。
+  \end{itemize}
+\end{frame}
+
+\end{document}

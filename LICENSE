@@ -1,0 +1,19 @@
+SzegedCN
+
+Copyright 2026 SzegedCN contributors.
+
+The source files beamerthemeSzegedCN.sty and main.tex may be
+distributed and/or modified under the conditions of the LaTeX Project
+Public License, version 1.3c (LPPL 1.3c).
+The license text is available at:
+https://www.latex-project.org/lppl/lppl-1-3c/
+
+The LPPL maintenance status of this work is author-maintained.
+
+SzegedCN extends Beamer's Szeged theme (Till Tantau) and dolphin color
+theme (Manuel Carro). Beamer is distributed under the LPPL and/or GPL;
+its original notices and license terms remain applicable.
+https://github.com/josephwright/beamer/blob/main/LICENSE.md
+
+The Shanghai University marks in assets/ are excluded from this
+license. Their use is subject to the rights of the respective owner.
