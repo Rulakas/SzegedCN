@@ -1,4 +1,5 @@
 # SzegedCN
+[![Overleaf](https://img.shields.io/badge/Overleaf-Open%20Online-47A141?logo=overleaf&logoColor=white)](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2FRulakas%2FSzegedCN%2Farchive%2Frefs%2Fheads%2Fmain.zip)
 
 面向中文学术报告和课程教学的Beamer主题，基于Szeged样式和dolphin配色的中文优化版本。
 
