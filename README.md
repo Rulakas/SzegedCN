@@ -65,3 +65,6 @@ xelatex main.tex
 - 上游：[Beamer](https://github.com/josephwright/beamer)，[Szeged](https://github.com/josephwright/beamer/blob/main/base/themes/theme/beamerthemeSzeged.sty)（Till Tantau）、[dolphin](https://github.com/josephwright/beamer/blob/main/base/themes/color/beamercolorthemedolphin.sty)（Manuel Carro）。
 - SzegedCN 源码：LPPL 1.3c，见 [LICENSE](LICENSE)。
 - `assets/` 内上海大学标志来自学校官方，版权属于原权利人（上海大学）；标志不适用源码许可证。
+
+## 其他
+生成式人工智能使用披露：使用ChatGPT6.2，完成了关于标志对齐放置、字体网格对齐优化的具体实现；幻灯片制作Prompt和配套亦为其在人类指引下完成。
