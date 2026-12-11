@@ -1,5 +1,10 @@
 # SzegedCN
+[![Beamer](https://img.shields.io/badge/LaTeX-Beamer-008080?logo=latex)](https://ctan.org/pkg/beamer)
+[![XeLaTeX](https://img.shields.io/badge/Compiler-XeLaTeX-4747BA)](https://ctan.org/pkg/xetex)
+[![License](https://img.shields.io/badge/License-LPPL%201.3c-4747BA)](LICENSE)
+[![PDF](https://img.shields.io/badge/PDF-Preview-4747BA)](docs/SzegedCN-demo.pdf)
 [![Overleaf](https://img.shields.io/badge/Overleaf-Open%20Online-47A141?logo=overleaf&logoColor=white)](https://www.overleaf.com/docs?snip_uri=https%3A%2F%2Fgithub.com%2FRulakas%2FSzegedCN%2Farchive%2Frefs%2Fheads%2Fmain.zip)
+[![Stars](https://img.shields.io/github/stars/Rulakas/SzegedCN?style=flat&logo=github&color=4747BA)](https://github.com/Rulakas/SzegedCN/stargazers)
 
 面向中文学术报告和课程教学的Beamer主题，基于Szeged样式和dolphin配色的中文优化版本。
 
