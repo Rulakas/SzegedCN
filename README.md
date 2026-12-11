@@ -5,7 +5,7 @@
 提供经典导航布局、中文字体适配、自适应间距、帧号、语义色框及标题标志，支持4:3（推荐使用）和16:9。
 
 <p align="center">
-  <img src="docs/assets/layout-anatomy.svg" width="85%">
+  <img src="docs/assets/SzegedCN-layout-anatomy.svg" width="85%">
 </p>
 
 ## 使用
